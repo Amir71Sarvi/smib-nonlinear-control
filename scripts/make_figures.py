@@ -38,7 +38,7 @@ def run(case, pmax, k=smib.K, T=T_FIG, poles=smib.FL_POLES):
 
 def save(fig, name):
     fig.tight_layout()
-    fig.savefig(PDF_DIR / f"{name}.pdf")
+    fig.savefig(PDF_DIR / f"{name}.pdf", metadata={"CreationDate": None})  # no timestamp: reruns give identical files
     fig.savefig(PNG_DIR / f"{name}.png", dpi=200)
     plt.close(fig)
     print(f"saved {name}.pdf and {name}.png")
