@@ -417,9 +417,9 @@ The sources and the role of AI assistance for each part of the project:
 
 - **Lyapunov analysis.** The Lyapunov function is the conventional transient-energy candidate from the power-system stability literature [7]. I worked through the stability analysis for both controllers (positive definiteness, the derivative along trajectories, and LaSalle's invariance principle).
 - **Controller A.** The speed-feedback law $`u = -k\omega`$ is a standard, convenient choice that adds damping without requiring knowledge of the outage. It was already part of the midterm proposal.
-- **Controller B.** An AI assistant helped me identify the additional angle-feedback (virtual-spring) term $`-k_\delta(\delta - \delta^*)`$ added to Controller A.
+- **Controller B.** AI helped me identify the additional angle-feedback (virtual-spring) term $`-k_\delta(\delta - \delta^*)`$ added to Controller A.
 - **Feedback linearization (benchmark).** I derived the benchmark controller following the ME 7673 lecture notes and course materials from this semester [9].
-- **Code, repository and website (Claude Code, Anthropic).** Claude Code helped set up the simulation code and the repository: it organized the scripts into the shared module `src/smib.py` and the scripts in `scripts/`, pinned the dependencies, checked that the code reproduces every figure and table in the report, and set up this README and the GitHub Pages website.
+- **Code, repository and website (Claude Code, Anthropic).** Claude Code helped set up the simulation code (metrics, figures and tables) and the repository: it organized the scripts into the shared module `src/smib.py` and the scripts in `scripts/`, pinned the dependencies, checked that the code reproduces every figure and table in the report, and set up this README and the GitHub Pages website.
 
 ---
 
