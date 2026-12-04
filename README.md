@@ -4,7 +4,8 @@
 
 **Project website:** https://amir71sarvi.github.io/smib-nonlinear-control/ ·
 **Report:** [ME7673_Report.pdf](docs/ME7673_Report.pdf) ·
-**Slides:** [ME7673_Slides.pdf](docs/ME7673_Slides.pdf)
+**Slides:** [ME7673_Slides.pdf](docs/ME7673_Slides.pdf) ·
+**Midterm proposal:** [ME7673_Midterm_Proposal.pdf](docs/ME7673_Midterm_Proposal.pdf)
 
 A flood that takes a substation out of service lowers the maximum power $`P_{\max}`$ that a generator can deliver to the grid, and the rotor may lose synchronism. The event is modeled as a sudden drop of $`P_{\max}`$ in the single-machine infinite-bus (SMIB) swing equation. Two Lyapunov-based controllers are designed: a speed-feedback controller (A), which is locally asymptotically stable and needs no knowledge of $`P_{\max}`$, and a speed-plus-angle controller (B), which is globally asymptotically stable when $`k_\delta > P_{\max}`$. Both are compared with the open loop and a feedback-linearization (FL) benchmark for outages of increasing severity, using overshoot, settling time and peak control effort.
 
@@ -41,7 +42,7 @@ In this project, feedback controllers are designed to bring the rotor to its new
 - **Controller B** (speed + angle feedback): Lyapunov-based, global guarantee for $`k_\delta > P_{\max}`$, needs the post-outage $`P_{\max}`$.
 - **Benchmark:** input–state feedback linearization with pole placement.
 
-**Connection to the midterm proposal.** This project carries out one piece of the midterm proposal: the Lyapunov (transient-energy) analysis and control of a generator rotor after a flood-induced outage. Midterm proposal: _link to be added_.
+**Connection to the midterm proposal.** The NSF-style midterm proposal, [*Lyapunov-Based Rotor-Speed Stabilization Following Flood-Induced Substation Outages*](docs/ME7673_Midterm_Proposal.pdf), proposed three tasks: (1) model flood-induced outages as a drop of $`P_{\max}`$ in the SMIB swing equation, (2) design the rotor-speed feedback law $`u = -k\omega`$, and (3) prove local asymptotic stability with the transient-energy Lyapunov function and LaSalle's invariance principle, and identify severe outages where the feedback law may be insufficient. This project carries out all three (Controller A, Sections 2.1–2.3) and goes beyond the proposal in three ways: Controller B, which adds angle feedback and makes the result global for $`k_\delta > P_{\max}`$; a feedback-linearization benchmark; and a quantitative comparison over five outage scenarios, including the near-limit case $`P_{\max} = 0.802`$, where Controller A with the baseline gain loses synchronism. The proposal's longer-term direction, stability-aware power-system restoration, is outside the scope of this project.
 
 ---
 
@@ -355,6 +356,7 @@ smib-nonlinear-control/
 │   ├── figures/             # Figures 1-4 as PNG (README and website)
 │   ├── ME7673_Report.pdf    # written report
 │   ├── ME7673_Slides.pdf    # presentation slides
+│   ├── ME7673_Midterm_Proposal.pdf  # NSF-style midterm proposal
 │   └── report/main.tex      # LaTeX source of the report
 ├── requirements.txt         # pinned dependencies
 └── README.md
@@ -424,6 +426,16 @@ Options: `--case {open,A,B,FL}`, `--pmax`, `--k`, `--k-delta`, `--poles S1 S2`, 
 
 ## 7. References
 
-1. H. K. Khalil, *Nonlinear Systems*, 3rd ed. Upper Saddle River, NJ: Prentice Hall, 2002. (Lyapunov stability, LaSalle's invariance principle, feedback linearization.)
-2. P. Kundur, *Power System Stability and Control*. New York: McGraw-Hill, 1994. (Swing equation and the SMIB model.)
-3. P. Virtanen et al., "SciPy 1.0: Fundamental algorithms for scientific computing in Python," *Nature Methods*, vol. 17, pp. 261–272, 2020. (`solve_ivp`.)
+**Background and motivation** (from the midterm proposal)
+
+1. W. Li, E. A. Martínez Ceseña, L. S. Cunningham, M. Panteli, D. M. Schultz, S. Mander, C. K. Gan, and P. Mancarella, "Assessing power system resilience to floods: A geo-referenced statistical model for substation inundation failures," in *2022 IEEE PES Innovative Smart Grid Technologies Conference Europe (ISGT-Europe)*, IEEE, 2022, pp. 1–5.
+2. A. R. Sobbouhi and A. Vahedi, "Transient stability prediction of power system; a review on methods, classification and considerations," *Electric Power Systems Research*, vol. 190, p. 106853, 2021.
+3. H. H. Alhelou, M.-E. Hamedani-Golshan, R. Zamani, E. Heydarian-Forushani, and P. Siano, "Challenges and opportunities of load frequency control in conventional, modern and future smart power systems: A comprehensive review," *Energies*, vol. 11, no. 10, p. 2497, 2018.
+4. Y. Z. Sun, X. Li, M. Zhao, and Y. H. Song, "New Lyapunov function for transient stability analysis and control of power systems with excitation control," *Electric Power Systems Research*, vol. 57, no. 2, pp. 123–131, 2001.
+5. H. Hijazi, T. W. K. Mak, and P. Van Hentenryck, "Power system restoration with transient stability," in *Proceedings of the AAAI Conference on Artificial Intelligence*, vol. 29, no. 1, 2015.
+
+**Theory and tools**
+
+6. H. K. Khalil, *Nonlinear Systems*, 3rd ed. Upper Saddle River, NJ: Prentice Hall, 2002. (Lyapunov stability, LaSalle's invariance principle, feedback linearization.)
+7. P. Kundur, *Power System Stability and Control*. New York: McGraw-Hill, 1994. (Swing equation and the SMIB model.)
+8. P. Virtanen et al., "SciPy 1.0: Fundamental algorithms for scientific computing in Python," *Nature Methods*, vol. 17, pp. 261–272, 2020. (`solve_ivp`.)
