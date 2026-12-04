@@ -1,0 +1,7 @@
+title: SMIB Nonlinear Control
+description: Lyapunov-based control of a single-machine infinite-bus power system after a line outage
+theme: jekyll-theme-cayman
+
+markdown: kramdown
+kramdown:
+  math_engine: mathjax
