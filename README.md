@@ -185,7 +185,7 @@ $`U_2`$ is then strictly convex, so $`\delta^*`$ is its only minimum and $`U_2(\
 
 ### 2.4 Baseline controller: feedback linearization
 
-The benchmark is obtained by input–state feedback linearization in four steps: (1) define an output $`y = h(x)`$, (2) differentiate $`y`$ until the input $`u`$ appears, (3) choose $`u = \alpha(x) + \beta(x)v`$ so that the system becomes linear, and (4) design the new input $`v`$ by pole placement.
+The benchmark is obtained by input–state feedback linearization, following the course lecture notes [9] (see also [6]), in four steps: (1) define an output $`y = h(x)`$, (2) differentiate $`y`$ until the input $`u`$ appears, (3) choose $`u = \alpha(x) + \beta(x)v`$ so that the system becomes linear, and (4) design the new input $`v`$ by pole placement.
 
 **State-space form.** The states are shifted to the new equilibrium, $`x_1 = \delta - \delta^*`$ and $`x_2 = \omega`$, and (1) takes the form $`\dot x = f(x) + g(x)u`$ with
 
@@ -413,14 +413,13 @@ Options: `--case {open,A,B,FL}`, `--pmax`, `--k`, `--k-delta`, `--poles S1 S2`, 
 
 ## 6. AI use and contributions
 
-**AI tools used**
+The sources and the role of AI assistance for each part of the project:
 
-- **Claude Code (Anthropic):** installing Git and setting up the repository (folders, README skeleton, GitHub Pages website); reorganizing the original simulation scripts into the shared module `src/smib.py` and the scripts `make_figures.py`, `make_tables.py` and `run_case.py` (command-line options, comments, pinned `requirements.txt`); checking that the reorganized code reproduces every number in Tables 3 and 4 and Figures 1–4 of the report; and converting the LaTeX report into this README and the website.
-- _Other AI tools used during the project, and what for: to be added._
-
-**My own work**
-
-- _To be added: which parts of the model, analysis, controller design, code and comparison are my own work._
+- **Lyapunov analysis.** The Lyapunov function is the conventional transient-energy candidate from the power-system stability literature [7]. I worked through the stability analysis for both controllers (positive definiteness, the derivative along trajectories, and LaSalle's invariance principle).
+- **Controller A.** The speed-feedback law $`u = -k\omega`$ is a standard, convenient choice that adds damping without requiring knowledge of the outage. It was already part of the midterm proposal.
+- **Controller B.** An AI assistant helped me identify the additional angle-feedback (virtual-spring) term $`-k_\delta(\delta - \delta^*)`$ added to Controller A.
+- **Feedback linearization (benchmark).** I derived the benchmark controller following the ME 7673 lecture notes and course materials from this semester [9].
+- **Code, repository and website (Claude Code, Anthropic).** Claude Code helped set up the simulation code and the repository: it organized the scripts into the shared module `src/smib.py` and the scripts in `scripts/`, pinned the dependencies, checked that the code reproduces every figure and table in the report, and set up this README and the GitHub Pages website.
 
 ---
 
@@ -439,3 +438,4 @@ Options: `--case {open,A,B,FL}`, `--pmax`, `--k`, `--k-delta`, `--poles S1 S2`, 
 6. H. K. Khalil, *Nonlinear Systems*, 3rd ed. Upper Saddle River, NJ: Prentice Hall, 2002. (Lyapunov stability, LaSalle's invariance principle, feedback linearization.)
 7. P. Kundur, *Power System Stability and Control*. New York: McGraw-Hill, 1994. (Swing equation and the SMIB model.)
 8. P. Virtanen et al., "SciPy 1.0: Fundamental algorithms for scientific computing in Python," *Nature Methods*, vol. 17, pp. 261–272, 2020. (`solve_ivp`.)
+9. ME 7673 Advanced Mechanical System Control, lecture notes and course materials, Louisiana State University, Fall 2026. (Feedback linearization.)
