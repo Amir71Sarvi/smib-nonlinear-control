@@ -55,7 +55,7 @@ The generator is modeled as a single machine connected to an infinite bus. With 
 ```math
 \dot\delta = \omega, \qquad
 \dot\omega = \frac{1}{M}\left(P_m - P_{\max}\sin\delta - D\omega + u\right)
-\tag{1}
+\qquad\qquad (1)
 ```
 
 where $`P_m`$ is the mechanical power, $`P_{\max}\sin\delta`$ is the electrical power, $`D`$ is the damping coefficient, and $`u`$ is the control input. The inertia coefficient is $`M = 2H/\omega_s`$.
@@ -79,7 +79,7 @@ At equilibrium $`\omega = 0`$ and $`\dot\omega = 0`$, so with $`u = 0`$, $`P_m =
 
 ```math
 \delta^* = \arcsin\left(\frac{P_m}{P_{\max}}\right), \qquad \pi - \delta^* .
-\tag{2}
+\qquad\qquad (2)
 ```
 
 Before the flood, $`P_{\max} = 1.8`$ and the rotor sits at $`\delta_0 = \arcsin(0.8/1.8) = 26.39^\circ`$. The flood drops $`P_{\max}`$ suddenly. The rotor angle cannot jump, so every simulation starts from $`(\delta, \omega) = (\delta_0, 0)`$ while the new target is $`\delta^*`$. If $`P_{\max} < P_m`$, no equilibrium exists.
@@ -104,7 +104,7 @@ Controller A adds damping only. It uses the speed deviation $`\omega`$ and needs
 
 ```math
 u = -k\omega, \qquad k > 0 .
-\tag{3}
+\qquad\qquad (3)
 ```
 
 **Lyapunov function.** The total energy of the rotor: kinetic energy plus a potential energy $`U(\delta)`$ that is zero at $`\delta^*`$,
@@ -146,7 +146,7 @@ Controller B adds a virtual spring that pulls the rotor toward $`\delta^*`$. It 
 
 ```math
 u = -k\omega - k_\delta(\delta - \delta^*), \qquad k, k_\delta > 0 .
-\tag{4}
+\qquad\qquad (4)
 ```
 
 **Lyapunov function.** The same structure as for Controller A, with a new potential $`U_2(\delta)`$ equal to $`U(\delta)`$ plus the energy stored in the virtual spring:
@@ -219,7 +219,7 @@ u = \underbrace{-\frac{L_f^2 h}{L_g L_f h}}_{\alpha(x)} + \underbrace{\frac{1}{L
 
 ```math
 u = P_{\max}\sin\delta - P_m + D\omega + M\left[-k_1(\delta - \delta^*) - k_2\omega\right] .
-\tag{5}
+\qquad\qquad (5)
 ```
 
 Substituting into (1), all nonlinear terms cancel and the closed loop becomes $`\ddot x_1 + k_2\dot x_1 + k_1 x_1 = 0`$, a mass–spring–damper that is stable for any $`p_1, p_2 > 0`$, **provided the value of $`P_{\max}`$ used in $`\alpha(x)`$ and $`\delta^*`$ is exact**.
