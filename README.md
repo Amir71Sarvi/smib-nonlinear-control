@@ -51,11 +51,11 @@ In this project, feedback controllers are designed to bring the rotor to its new
 
 The generator is modeled as a single machine connected to an infinite bus. With rotor angle $\delta$ and speed deviation $\omega$, the swing equation is
 
-$$
+```math
 \dot\delta = \omega, \qquad
 \dot\omega = \frac{1}{M}\left(P_m - P_{\max}\sin\delta - D\omega + u\right)
 \tag{1}
-$$
+```
 
 where $P_m$ is the mechanical power, $P_{\max}\sin\delta$ is the electrical power, $D$ is the damping coefficient, and $u$ is the control input. The inertia coefficient is $M = 2H/\omega_s$.
 
@@ -76,10 +76,10 @@ where $P_m$ is the mechanical power, $P_{\max}\sin\delta$ is the electrical powe
 
 At equilibrium $\omega = 0$ and $\dot\omega = 0$, so with $u = 0$, $P_m = P_{\max}\sin\delta$. This gives a stable equilibrium and, next to it, an unstable one:
 
-$$
+```math
 \delta^* = \arcsin\left(\frac{P_m}{P_{\max}}\right), \qquad \pi - \delta^* .
 \tag{2}
-$$
+```
 
 Before the flood, $P_{\max} = 1.8$ and the rotor sits at $\delta_0 = \arcsin(0.8/1.8) = 26.39^\circ$. The flood drops $P_{\max}$ suddenly. The rotor angle cannot jump, so every simulation starts from $(\delta, \omega) = (\delta_0, 0)$ while the new target is $\delta^*$. If $P_{\max} < P_m$, no equilibrium exists.
 
@@ -101,39 +101,39 @@ Four cases are compared on the plant (1): the open loop ($u = 0$), Controllers A
 
 Controller A adds damping only. It uses the speed deviation $\omega$ and needs no knowledge of $P_{\max}$ or $\delta^*$:
 
-$$
+```math
 u = -k\omega, \qquad k > 0 .
 \tag{3}
-$$
+```
 
 **Lyapunov function.** The total energy of the rotor: kinetic energy plus a potential energy $U(\delta)$ that is zero at $\delta^*$,
 
-$$
+```math
 V(\delta,\omega) = \tfrac12 M\omega^2 + U(\delta), \qquad
 U(\delta) = P_{\max}(\cos\delta^* - \cos\delta) - P_m(\delta - \delta^*) .
-$$
+```
 
 **Positive definiteness.** The kinetic term is non-negative and zero only when $\omega = 0$. For the potential term, $U(\delta^*) = 0$ and
 
-$$
+```math
 U'(\delta) = P_{\max}\sin\delta - P_m, \qquad U''(\delta) = P_{\max}\cos\delta .
-$$
+```
 
 At the equilibrium, $U'(\delta^*) = 0$ because $P_{\max}\sin\delta^* = P_m$, and $U''(\delta^*) = P_{\max}\cos\delta^* > 0$ because $0 < \delta^* < \pi/2$. So $\delta^*$ is a local minimum of $U$, and $V$ is positive definite in a neighborhood of $(\delta^*, 0)$.
 
 **Derivative.** Along trajectories of (1), using $\dot\delta = \omega$,
 
-$$
+```math
 \dot V = M\omega\dot\omega + U'(\delta)\dot\delta
 = \omega\left(P_m - P_{\max}\sin\delta - D\omega + u\right) + \left(P_{\max}\sin\delta - P_m\right)\omega
 = -D\omega^2 + u\omega .
-$$
+```
 
 With $u = -k\omega$,
 
-$$
+```math
 \dot V = -(D + k)\,\omega^2 \le 0 .
-$$
+```
 
 **Asymptotic stability.** $\dot V$ is only negative semidefinite: it is zero whenever $\omega = 0$, even if $\delta \ne \delta^*$. Lyapunov's theorem gives stability, and convergence follows from LaSalle's invariance principle. A trajectory that stays in the set where $\omega = 0$ has $\omega \equiv 0$, so $\dot\omega = 0$, which requires $P_{\max}\sin\delta = P_m$, i.e. $\delta = \delta^*$ in the neighborhood considered. The only invariant set is the equilibrium itself, so $(\delta^*, 0)$ is **locally asymptotically stable**.
 
@@ -143,44 +143,44 @@ The result is local because $U$ has a maximum at the unstable equilibrium $\pi -
 
 Controller B adds a virtual spring that pulls the rotor toward $\delta^*$. It uses $\delta$, $\omega$ and the target $\delta^*$, so it requires knowledge of the post-outage $P_{\max}$:
 
-$$
+```math
 u = -k\omega - k_\delta(\delta - \delta^*), \qquad k, k_\delta > 0 .
 \tag{4}
-$$
+```
 
 **Lyapunov function.** The same structure as for Controller A, with a new potential $U_2(\delta)$ equal to $U(\delta)$ plus the energy stored in the virtual spring:
 
-$$
+```math
 V_2(\delta,\omega) = \tfrac12 M\omega^2 + U_2(\delta), \qquad
 U_2(\delta) = P_{\max}(\cos\delta^* - \cos\delta) - P_m(\delta - \delta^*) + \tfrac12 k_\delta(\delta - \delta^*)^2 ,
-$$
+```
 
-$$
+```math
 U_2'(\delta) = P_{\max}\sin\delta - P_m + k_\delta(\delta - \delta^*), \qquad
 U_2''(\delta) = P_{\max}\cos\delta + k_\delta .
-$$
+```
 
 **Derivative.** Following the same steps as for Controller A,
 
-$$
+```math
 \dot V_2 = M\omega\dot\omega + U_2'(\delta)\,\omega = -D\omega^2 + u\omega + k_\delta(\delta - \delta^*)\,\omega .
-$$
+```
 
 Substituting (4), the angle term of the controller cancels the spring term exactly:
 
-$$
+```math
 \dot V_2 = -D\omega^2 - k\omega^2 - k_\delta(\delta - \delta^*)\omega + k_\delta(\delta - \delta^*)\omega = -(D + k)\,\omega^2 \le 0 .
-$$
+```
 
 **Positive definiteness.** $U_2(\delta^*) = 0$ and $U_2'(\delta^*) = 0$. Since $\cos\delta \ge -1$,
 
-$$
+```math
 U_2''(\delta) = P_{\max}\cos\delta + k_\delta \ \ge\ k_\delta - P_{\max} > 0 \quad \text{for every } \delta, \text{ if } k_\delta > P_{\max} .
-$$
+```
 
 $U_2$ is then strictly convex, so $\delta^*$ is its only minimum and $U_2(\delta) > 0$ for every $\delta \ne \delta^*$. The quadratic spring term also makes $U_2 \to \infty$ as $|\delta| \to \infty$. Therefore $V_2$ is positive definite and radially unbounded on the whole $(\delta, \omega)$ plane.
 
-**Global asymptotic stability.** On the set where $\omega = 0$, a trajectory with $\omega \equiv 0$ must have $\dot\omega = 0$, i.e. $P_m - P_{\max}\sin\delta - k_\delta(\delta - \delta^*) = -U_2'(\delta) = 0$. Because $U_2$ is strictly convex, the only solution is $\delta = \delta^*$. By LaSalle's invariance principle, $(\delta^*, 0)$ is **globally asymptotically stable** when $k_\delta > P_{\max}$. Here $\delta$ is treated as a real number rather than an angle on a circle.
+**Global asymptotic stability.** On the set where $\omega = 0$, a trajectory with $\omega \equiv 0$ must have $\dot\omega = 0$, i.e. $`P_m - P_{\max}\sin\delta - k_\delta(\delta - \delta^*) = -U_2'(\delta) = 0`$. Because $U_2$ is strictly convex, the only solution is $\delta = \delta^*$. By LaSalle's invariance principle, $(\delta^*, 0)$ is **globally asymptotically stable** when $k_\delta > P_{\max}$. Here $\delta$ is treated as a real number rather than an angle on a circle.
 
 ### 2.4 Baseline controller: feedback linearization
 
@@ -188,38 +188,38 @@ The benchmark is obtained by input–state feedback linearization in four steps:
 
 **State-space form.** The states are shifted to the new equilibrium, $x_1 = \delta - \delta^*$ and $x_2 = \omega$, and (1) takes the form $\dot x = f(x) + g(x)u$ with
 
-$$
+```math
 f(x) = \begin{bmatrix} x_2 \\ \dfrac{1}{M}\left[P_m - P_{\max}\sin(x_1 + \delta^*) - Dx_2\right] \end{bmatrix}, \qquad
 g(x) = \begin{bmatrix} 0 \\ \dfrac{1}{M} \end{bmatrix}.
-$$
+```
 
 **Step 1: output.** The goal is $\delta - \delta^* \to 0$, so $y = h(x) = x_1$.
 
 **Step 2: Lie derivatives.** With $\partial h/\partial x = [1 \ \ 0]$, $L_f h = x_2$ and $L_g h = 0$, so the input does not appear in $\dot y$ and $y$ is differentiated once more. With $\partial(L_f h)/\partial x = [0 \ \ 1]$,
 
-$$
+```math
 L_f^2 h = \frac{1}{M}\left[P_m - P_{\max}\sin(x_1 + \delta^*) - Dx_2\right], \qquad
 L_g L_f h = \frac{1}{M} \ne 0, \qquad
 \ddot y = L_f^2 h + (L_g L_f h)\,u .
-$$
+```
 
 The input appears after two derivatives, so the relative degree is $r = 2 = n$ and there are **no zero dynamics**.
 
 **Step 3: linearizing control.** Choosing $u$ so that $\ddot y = v$,
 
-$$
+```math
 u = \underbrace{-\frac{L_f^2 h}{L_g L_f h}}_{\alpha(x)} + \underbrace{\frac{1}{L_g L_f h}}_{\beta(x)} v, \qquad
 \alpha(x) = P_{\max}\sin\delta - P_m + D\omega, \qquad \beta(x) = M .
-$$
+```
 
 **Step 4: pole placement.** With $z = [y \ \ \dot y]^T$, the system $\ddot y = v$ is a double integrator, $\dot z = Az + Bv$. The state feedback $v = -k_1 z_1 - k_2 z_2$ gives the characteristic polynomial $s^2 + k_2 s + k_1$. For closed-loop poles at $s = -p_1$ and $s = -p_2$: $k_1 = p_1 p_2$ and $k_2 = p_1 + p_2$.
 
 **Final controller.** In the original variables,
 
-$$
+```math
 u = P_{\max}\sin\delta - P_m + D\omega + M\left[-k_1(\delta - \delta^*) - k_2\omega\right] .
 \tag{5}
-$$
+```
 
 Substituting into (1), all nonlinear terms cancel and the closed loop becomes $\ddot x_1 + k_2\dot x_1 + k_1 x_1 = 0$, a mass–spring–damper that is stable for any $p_1, p_2 > 0$, **provided the value of $P_{\max}$ used in $\alpha(x)$ and $\delta^*$ is exact**.
 
