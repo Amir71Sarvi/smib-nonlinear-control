@@ -229,7 +229,7 @@ Substituting into (1), all nonlinear terms cancel and the closed loop becomes $$
 
 ### 2.5 Simulation setup and evaluation metrics
 
-The closed loop is simulated in Python with `scipy.integrate.solve_ivp` (tolerances $$10^{-10}$$, $$10^{-11}$$ for FL), starting from $$(\delta_0, 0)$$ with the post-outage $$P_{\max}$$. Baseline gains: $$k = 0.1$$, $$k_\delta = 2$$; FL poles at $$s = -3, -3$$ ($$k_1 = 9$$, $$k_2 = 6$$). Metrics are computed from 20 s runs:
+The closed loop is simulated in Python with `scipy.integrate.solve_ivp` (relative and absolute tolerance $$10^{-10}$$; $$10^{-11}$$ for the feedback-linearization metrics), starting from $$(\delta_0, 0)$$ with the post-outage $$P_{\max}$$. Baseline gains: $$k = 0.1$$, $$k_\delta = 2$$; FL poles at $$s = -3, -3$$ ($$k_1 = 9$$, $$k_2 = 6$$). Metrics are computed from 20 s runs:
 
 - **Outcome:** whether the rotor settles at $$\delta^*$$, keeps oscillating, or loses synchronism ($$\delta$$ passes $$180^\circ$$).
 - **Overshoot:** $$\text{OS} = \dfrac{\delta_{\text{peak}} - \delta^*}{\delta^* - \delta_0} \times 100\%$$.
@@ -237,6 +237,8 @@ The closed loop is simulated in Python with `scipy.integrate.solve_ivp` (toleran
 - **Peak control effort:** $$\max\vert u\vert $$.
 
 The metrics are implemented in `metrics()` in [`src/smib.py`](https://github.com/Amir71Sarvi/smib-nonlinear-control/blob/main/src/smib.py).
+
+**Fair comparison.** All four cases use the same plant, parameters, initial condition $$(\delta_0, 0)$$, outage scenarios, simulation length and metric definitions. The controller gains are fixed baselines, not tuned to equal control effort, so peak effort is reported next to overshoot and settling time, and the effect of the gains is examined separately ($$k = 0.2, 0.3$$ for Controller A in Table 3; pole locations for feedback linearization in Table 4).
 
 ---
 
@@ -365,7 +367,7 @@ smib-nonlinear-control/
 └── README.md
 ```
 
-All model equations and parameters live in [`src/smib.py`](https://github.com/Amir71Sarvi/smib-nonlinear-control/blob/main/src/smib.py); the scripts import it, so the model is defined in one place. To compile the LaTeX report, copy `results/figures/` to `docs/report/figures/`.
+All model equations and parameters live in [`src/smib.py`](https://github.com/Amir71Sarvi/smib-nonlinear-control/blob/main/src/smib.py); the scripts import it, so the model is defined in one place. To compile the LaTeX report, create a `figures` folder next to `docs/report/main.tex` and copy the PDF figures from `results/figures/` into it.
 
 ---
 
