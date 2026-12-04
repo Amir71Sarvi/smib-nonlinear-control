@@ -181,7 +181,7 @@ $$
 U_2''(\delta) = P_{\max}\cos\delta + k_\delta \ \ge\ k_\delta - P_{\max} > 0 \quad \text{for every } \delta, \text{ if } k_\delta > P_{\max} .
 $$
 
-$$U_2$$ is then strictly convex, so $$\delta^*$$ is its only minimum and $$U_2(\delta) > 0$$ for every $$\delta \ne \delta^*$$. The quadratic spring term also makes $$U_2 \to \infty$$ as $$|\delta| \to \infty$$. Therefore $$V_2$$ is positive definite and radially unbounded on the whole $$(\delta, \omega)$$ plane.
+$$U_2$$ is then strictly convex, so $$\delta^*$$ is its only minimum and $$U_2(\delta) > 0$$ for every $$\delta \ne \delta^*$$. The quadratic spring term also makes $$U_2 \to \infty$$ as $$\vert \delta\vert  \to \infty$$. Therefore $$V_2$$ is positive definite and radially unbounded on the whole $$(\delta, \omega)$$ plane.
 
 **Global asymptotic stability.** On the set where $$\omega = 0$$, a trajectory with $$\omega \equiv 0$$ must have $$\dot\omega = 0$$, i.e. $$P_m - P_{\max}\sin\delta - k_\delta(\delta - \delta^*) = -U_2'(\delta) = 0$$. Because $$U_2$$ is strictly convex, the only solution is $$\delta = \delta^*$$. By LaSalle's invariance principle, $$(\delta^*, 0)$$ is **globally asymptotically stable** when $$k_\delta > P_{\max}$$. Here $$\delta$$ is treated as a real number rather than an angle on a circle.
 
@@ -232,8 +232,8 @@ The closed loop is simulated in Python with `scipy.integrate.solve_ivp` (toleran
 
 - **Outcome:** whether the rotor settles at $$\delta^*$$, keeps oscillating, or loses synchronism ($$\delta$$ passes $$180^\circ$$).
 - **Overshoot:** $$\text{OS} = \dfrac{\delta_{\text{peak}} - \delta^*}{\delta^* - \delta_0} \times 100\%$$.
-- **Settling time $$t_s$$:** the time after which $$|\delta - \delta^*| \le 0.02\,|\delta^* - \delta_0|$$ for the rest of the run.
-- **Peak control effort:** $$\max|u|$$.
+- **Settling time $$t_s$$:** the time after which $$\vert \delta - \delta^*\vert  \le 0.02\,\vert \delta^* - \delta_0\vert $$ for the rest of the run.
+- **Peak control effort:** $$\max\vert u\vert $$.
 
 The metrics are implemented in `metrics()` in [`src/smib.py`](https://github.com/Amir71Sarvi/smib-nonlinear-control/blob/main/src/smib.py).
 
