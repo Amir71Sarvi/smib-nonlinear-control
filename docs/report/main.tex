@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+
+% ---------------- Packages ----------------
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% ---------------- Macros ----------------
+\newcommand{\Pmax}{P_{\max}}
+\newcommand{\ds}{\delta^*}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[To do:} #1\textbf{]}}}
+
+\title{Lyapunov-Based Rotor-Speed Stabilization of a Generator\\after a Flood-Induced Substation Outage}
+\author{Amirhossein Ghorbansarvi\\
+ME 7673 -- Advanced Mechanical System Control\\
+Louisiana State University}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A flood that takes a substation out of service lowers the maximum power $\Pmax$ that a generator can deliver to the grid, and the rotor may lose synchronism. In this report, the event is modeled as a sudden drop of $\Pmax$ in the single-machine infinite-bus swing equation. Two Lyapunov-based controllers are designed: a speed-feedback controller (A), which is locally asymptotically stable and needs no knowledge of $\Pmax$, and a speed-plus-angle controller (B), which is globally asymptotically stable when $k_\delta>\Pmax$. Both are compared with the open loop and a feedback-linearization benchmark for outages of increasing severity, using overshoot, settling time and peak control effort. Controller A settles with the smallest effort for moderate outages but needs a larger gain as $\Pmax$ approaches $P_m$; Controller B settles in every case with an equilibrium, at the cost of larger overshoot and effort; feedback linearization gives the same fast response in every case, but only when $\Pmax$ is known exactly.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A flood that takes a substation out of service removes a transmission path between a generator and the grid, which lowers the maximum electrical power the generator can deliver, $\Pmax$. The mechanical power from the turbine does not change, so the rotor is suddenly out of balance and begins to swing. If the swing is too large, the machine falls out of step with the grid (loss of synchronism, or pole slipping). In this project, feedback controllers are designed to bring the rotor to its new equilibrium after such an outage, and their performance is compared for outages of increasing severity.
+
+% =====================================================================
+\section{System Model}
+\label{sec:model}
+
+\subsection{Swing equation}
+
+The generator is modeled as a single machine connected to an infinite bus (SMIB). With rotor angle $\delta$ and speed deviation $\omega$, the dynamics are
+\begin{equation}
+\dot\delta = \omega, \qquad
+\dot\omega = \frac{1}{M}\left(P_m - \Pmax\sin\delta - D\omega + u\right),
+\label{eq:swing}
+\end{equation}
+where $P_m$ is the mechanical power, $\Pmax\sin\delta$ is the electrical power, $D$ is the damping coefficient, and $u$ is the control input. The inertia coefficient is $M = 2H/\omega_s$. Table~\ref{tab:params} lists the values used.
+
+\begin{table}[h]
+\centering
+\caption{Model parameters (per unit unless noted).}
+\label{tab:params}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+$H$ & Inertia constant & 5 s \\
+$\omega_s$ & Synchronous speed & $2\pi\cdot 60$ rad/s \\
+$M$ & Inertia coefficient, $2H/\omega_s$ & 0.02653 \\
+$P_m$ & Mechanical power & 0.8 \\
+$D$ & Damping (baseline) & 0 \\
+$P_{\max,\text{pre}}$ & Pre-outage maximum power & 1.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Equilibria and the outage}
+
+At equilibrium $\omega=0$ and $\dot\omega=0$, so with $u=0$, $P_m=\Pmax\sin\delta$. This gives the stable equilibrium and, next to it, an unstable one:
+\begin{equation}
+\ds = \arcsin\!\left(\frac{P_m}{\Pmax}\right), \qquad \pi-\ds .
+\label{eq:equilibria}
+\end{equation}
+Before the flood, $\Pmax=1.8$ and the rotor sits at
+\begin{equation}
+\delta_0 = \arcsin\!\left(\frac{0.8}{1.8}\right) = 26.39^\circ .
+\end{equation}
+The flood drops $\Pmax$ suddenly. The rotor angle cannot jump, so every simulation starts from $(\delta,\omega)=(\delta_0,0)$ while the new target is $\ds$. If $\Pmax<P_m$, no equilibrium exists.
+
+% =====================================================================
+\section{Controllers}
+\label{sec:design}
+
+Four cases are compared on the plant~\eqref{eq:swing}: the open loop, two Lyapunov-based controllers (A and B), and feedback linearization as a benchmark. In the open loop, $u=0$.
+
+\subsection{Controller A: speed feedback}
+
+Controller A adds damping only. It uses the speed deviation $\omega$ and needs no knowledge of $\Pmax$ or $\ds$:
+\begin{equation}
+u = -k\omega, \qquad k>0 .
+\label{eq:ctrlA}
+\end{equation}
+
+\paragraph{Lyapunov function.} The Lyapunov function is the total energy of the rotor, the kinetic energy plus a potential energy $U(\delta)$ that is zero at $\ds$:
+\begin{equation}
+V(\delta,\omega) = \tfrac12 M\omega^2 + U(\delta), \qquad
+U(\delta) = \Pmax(\cos\ds-\cos\delta) - P_m(\delta-\ds) .
+\end{equation}
+
+\paragraph{Positive definiteness.} The kinetic term is non-negative and is zero only when $\omega=0$. For the potential term, $U(\ds)=0$ and
+\begin{equation}
+U'(\delta) = \Pmax\sin\delta - P_m, \qquad U''(\delta) = \Pmax\cos\delta .
+\end{equation}
+At the equilibrium, $U'(\ds)=0$ because $\Pmax\sin\ds=P_m$, and $U''(\ds)=\Pmax\cos\ds>0$ because $0<\ds<\pi/2$. Therefore $\ds$ is a local minimum of $U$, and $V$ is positive definite in a neighborhood of $(\ds,0)$.
+
+\paragraph{Derivative.} Along trajectories of~\eqref{eq:swing}, using $\dot\delta=\omega$,
+\begin{equation}
+\dot V = M\omega\dot\omega + U'(\delta)\,\dot\delta
+= \omega\left(P_m - \Pmax\sin\delta - D\omega + u\right) + \left(\Pmax\sin\delta - P_m\right)\omega
+= -D\omega^2 + u\,\omega .
+\end{equation}
+With $u=-k\omega$,
+\begin{equation}
+\dot V = -(D+k)\,\omega^2 \le 0 .
+\end{equation}
+
+\paragraph{Asymptotic stability.} $\dot V$ is only negative semidefinite: it is zero whenever $\omega=0$, even if $\delta\neq\ds$. Lyapunov's theorem therefore gives stability, and convergence follows from LaSalle's invariance principle. A trajectory that stays in the set $\{\omega=0\}$ has $\omega\equiv0$, so $\dot\omega=0$, which requires $\Pmax\sin\delta=P_m$, i.e.\ $\delta=\ds$ in the neighborhood considered. The only invariant set is the equilibrium itself, so $(\ds,0)$ is \textbf{locally asymptotically stable}.
+
+The result is local because $U$ has a maximum at the unstable equilibrium $\pi-\ds$, where $U''<0$. The guarantee holds only while the rotor stays on the near side of this point.
+
+\subsection{Controller B: speed plus angle feedback}
+
+Controller B adds a virtual spring that pulls the rotor toward $\ds$. It uses $\delta$, $\omega$ and the target $\ds$, so it requires knowledge of the post-outage $\Pmax$:
+\begin{equation}
+u = -k\omega - k_\delta(\delta-\ds), \qquad k,\,k_\delta>0 .
+\label{eq:ctrlB}
+\end{equation}
+
+\paragraph{Lyapunov function.} The Lyapunov function has the same structure as for Controller A, with a new potential $U_2(\delta)$ equal to $U(\delta)$ plus the energy stored in the virtual spring:
+\begin{equation}
+V_2(\delta,\omega) = \tfrac12 M\omega^2 + U_2(\delta), \qquad
+U_2(\delta) = \Pmax(\cos\ds-\cos\delta) - P_m(\delta-\ds) + \tfrac12 k_\delta(\delta-\ds)^2 .
+\end{equation}
+Its first and second derivatives are
+\begin{equation}
+U_2'(\delta) = \Pmax\sin\delta - P_m + k_\delta(\delta-\ds), \qquad
+U_2''(\delta) = \Pmax\cos\delta + k_\delta .
+\end{equation}
+
+\paragraph{Derivative.} Following the same steps as for Controller A,
+\begin{equation}
+\dot V_2 = M\omega\dot\omega + U_2'(\delta)\,\omega = -D\omega^2 + u\,\omega + k_\delta(\delta-\ds)\,\omega .
+\end{equation}
+Substituting~\eqref{eq:ctrlB}, the angle term of the controller cancels the spring term exactly:
+\begin{equation}
+\dot V_2 = -D\omega^2 - k\omega^2 - k_\delta(\delta-\ds)\,\omega + k_\delta(\delta-\ds)\,\omega = -(D+k)\,\omega^2 \le 0 .
+\end{equation}
+
+\paragraph{Positive definiteness.} $U_2(\ds)=0$ and $U_2'(\ds)=0$. Since $\cos\delta\ge-1$,
+\begin{equation}
+U_2''(\delta) = \Pmax\cos\delta + k_\delta \;\ge\; k_\delta-\Pmax > 0 \quad\text{for every } \delta, \text{ if } k_\delta>\Pmax .
+\end{equation}
+$U_2$ is then strictly convex, so $\ds$ is its only minimum and $U_2(\delta)>0$ for every $\delta\neq\ds$. The quadratic spring term also makes $U_2\to\infty$ as $|\delta|\to\infty$. Therefore $V_2$ is positive definite and radially unbounded on the whole $(\delta,\omega)$ plane.
+
+\paragraph{Global asymptotic stability.} On the set $\{\omega=0\}$, a trajectory with $\omega\equiv0$ must have $\dot\omega=0$, i.e.\ $P_m-\Pmax\sin\delta-k_\delta(\delta-\ds) = -U_2'(\delta) = 0$. Because $U_2$ is strictly convex, the only solution is $\delta=\ds$. By LaSalle's invariance principle, $(\ds,0)$ is \textbf{globally asymptotically stable} when $k_\delta>\Pmax$. Here $\delta$ is treated as a real number rather than an angle on a circle.
+
+\subsection{Benchmark: feedback linearization}
+
+The benchmark controller is obtained by input--state feedback linearization in four steps: (1) define an output $y=h(x)$, (2) differentiate $y$ until the input $u$ appears, (3) choose $u=\alpha(x)+\beta(x)v$ so that the system becomes linear, and (4) design the new input $v$ by pole placement.
+
+\paragraph{State-space form.} After the outage the rotor should reach the new equilibrium $\ds$, with $\sin\ds = P_m/\Pmax$. The states are therefore shifted to
+\begin{equation}
+x = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \delta-\ds \\ \omega \end{bmatrix},
+\end{equation}
+and the swing equation~\eqref{eq:swing} takes the form $\dot x = f(x) + g(x)\,u$ with
+\begin{equation}
+f(x) = \begin{bmatrix} x_2 \\[2pt] \dfrac{1}{M}\left[P_m - \Pmax\sin(x_1+\ds) - Dx_2\right] \end{bmatrix}, \qquad
+g(x) = \begin{bmatrix} 0 \\[2pt] \dfrac{1}{M} \end{bmatrix}.
+\end{equation}
+
+\paragraph{Step 1: output.} The goal is $\delta-\ds\to0$, so the output is
+\begin{equation}
+y = h(x) = x_1 = \delta-\ds .
+\end{equation}
+
+\paragraph{Step 2: Lie derivatives.} The Lie derivatives are $L_fh = \frac{\partial h}{\partial x}f(x)$ and $L_gh = \frac{\partial h}{\partial x}g(x)$. With $\frac{\partial h}{\partial x} = [1\;\;0]$,
+\begin{equation}
+L_fh = x_2, \qquad L_gh = 0 .
+\end{equation}
+Since $L_gh=0$, the input does not appear in $\dot y = x_2$, and $y$ is differentiated once more. With $\frac{\partial (L_fh)}{\partial x} = [0\;\;1]$,
+\begin{equation}
+L_f^2h = \frac{1}{M}\left[P_m - \Pmax\sin(x_1+\ds) - Dx_2\right], \qquad
+L_gL_fh = \frac{1}{M} \neq 0 ,
+\end{equation}
+so
+\begin{equation}
+\ddot y = L_f^2h + \left(L_gL_fh\right)u .
+\end{equation}
+The input appears after two derivatives, so the relative degree is $r=2=n$ and there are no zero dynamics.
+
+\paragraph{Step 3: linearizing control.} The input is chosen so that $\ddot y = v$:
+\begin{equation}
+L_f^2h + \left(L_gL_fh\right)u = v
+\quad\Rightarrow\quad
+u = \underbrace{-\frac{L_f^2h}{L_gL_fh}}_{\alpha(x)} + \underbrace{\frac{1}{L_gL_fh}}_{\beta(x)}\,v .
+\end{equation}
+Substituting the Lie derivatives,
+\begin{equation}
+\alpha(x) = -\left[P_m - \Pmax\sin\delta - D\omega\right] = \Pmax\sin\delta - P_m + D\omega, \qquad
+\beta(x) = M .
+\end{equation}
+
+\paragraph{Step 4: pole placement.} With $z = [z_1\;\;z_2]^T = [y\;\;\dot y]^T = [x_1\;\;x_2]^T$, the system $\ddot y = v$ is a double integrator:
+\begin{equation}
+\dot z = \underbrace{\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}}_{A} z + \underbrace{\begin{bmatrix} 0 \\ 1 \end{bmatrix}}_{B} v .
+\end{equation}
+The new input is a state feedback, $v = -Kz = -k_1z_1 - k_2z_2$, which gives $\dot z = (A-BK)z$ with
+\begin{equation}
+A-BK = \begin{bmatrix} 0 & 1 \\ -k_1 & -k_2 \end{bmatrix}, \qquad
+\det\left[sI-(A-BK)\right] = s^2 + k_2 s + k_1 = 0 .
+\end{equation}
+For closed-loop poles at $s=-p_1$ and $s=-p_2$,
+\begin{equation}
+(s+p_1)(s+p_2) = s^2 + (p_1+p_2)\,s + p_1p_2
+\quad\Rightarrow\quad
+k_1 = p_1p_2, \qquad k_2 = p_1+p_2 .
+\end{equation}
+
+\paragraph{Final controller.} In the original variables,
+\begin{equation}
+u = \Pmax\sin\delta - P_m + D\omega + M\left[-k_1(\delta-\ds) - k_2\omega\right].
+\end{equation}
+Substituting into~\eqref{eq:swing}, all nonlinear terms cancel and the closed loop becomes
+\begin{equation}
+\dot\omega = -k_1(\delta-\ds) - k_2\omega
+\quad\Leftrightarrow\quad
+\ddot x_1 + k_2\dot x_1 + k_1x_1 = 0 ,
+\end{equation}
+which is a mass--spring--damper with damping $k_2$ and stiffness $k_1$. It is stable for any $p_1,p_2>0$, provided the value of $\Pmax$ used in $\alpha(x)$ and $\ds$ is exact.
+
+% =====================================================================
+\section{Simulation Setup}
+\label{sec:sim}
+
+The closed loop is simulated in Python with \texttt{scipy.integrate.solve\_ivp}, starting from $(\delta_0,0)$ with the post-outage $\Pmax$. The baseline gains are $k=0.1$ and $k_\delta=2$, and the feedback-linearization poles are at $s=-3,-3$, i.e.\ $p_1=p_2=3$ ($k_1=9$, $k_2=6$). Table~\ref{tab:scenarios} lists the outage scenarios.
+
+\begin{table}[h]
+\centering
+\caption{Outage scenarios.}
+\label{tab:scenarios}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Scenario & Post-outage $\Pmax$ & $\ds$ \\
+\midrule
+Mild & 1.4 & $34.85^\circ$ \\
+Severe & 1.0 & $53.13^\circ$ \\
+Near-critical & 0.9 & $62.73^\circ$ \\
+Pushed & 0.802 & $85.95^\circ$ \\
+Critical & 0.7 & none ($\Pmax<P_m$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Mild outage, $\Pmax=1.4$}
+
+Figure~\ref{fig:pmax14} shows Controller A with $k=0.1$. The rotor angle rises from $26.39^\circ$, overshoots to about $38^\circ$, and settles at $\ds=34.85^\circ$. The speed deviation $\omega$ rises as the rotor accelerates toward the new angle, swings negative on the overshoot, and returns to zero. The control input $u=-k\omega$ mirrors $\omega$, with a peak magnitude of about $0.07$~pu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_pmax1p4.pdf}
+\caption{Mild outage ($\Pmax=1.4$), Controller A: rotor angle $\delta$, speed deviation $\omega$, and control input $u$.}
+\label{fig:pmax14}
+\end{figure}
+
+\subsection{Severe outage, $\Pmax=1.0$}
+
+Figure~\ref{fig:pmax1} compares the open loop with Controller A. Without control, nothing removes energy from the rotor, so it swings between about $26^\circ$ and $88^\circ$ indefinitely. With $k=0.1$, the rotor overshoots to about $61^\circ$ and settles at $\ds=53.13^\circ$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/fig_pmax1p0.pdf}
+\caption{Rotor angle after a severe outage ($\Pmax=1.0$): open loop versus Controller A.}
+\label{fig:pmax1}
+\end{figure}
+
+\subsection{Pushing the outage: $\Pmax=0.802$}
+
+The outage was then made more severe, with $\Pmax=0.802$, just above $P_m=0.8$. The new equilibrium is $\ds\approx 86^\circ$ and the unstable equilibrium is at $\pi-\ds\approx 94^\circ$, so only about $8^\circ$ separate them. Figure~\ref{fig:pmax0802} shows the results.
+
+\begin{itemize}
+\item \textbf{Open loop and Controller A with $k=0.1$ lose synchronism.} The rotor passes the unstable equilibrium and $\delta$ grows without bound (pole slipping).
+\item \textbf{Increasing $k$ to $0.2$ or $0.3$ lets Controller A hold synchronism}, and the rotor settles at $\ds$.
+\item \textbf{Controller B with $k=0.1$ and $k_\delta=2$ settles at $\ds$}, even though the rotor briefly passes $94^\circ$, consistent with its global stability for $k_\delta>\Pmax$.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_pmax0p802.pdf}
+\caption{Rotor angle for the pushed outage ($\Pmax=0.802$). The vertical axis is clipped at $200^\circ$; the $k=0.10$ trajectory continues to grow without bound.}
+\label{fig:pmax0802}
+\end{figure}
+
+
+\subsection{Summary of performance metrics}
+
+Table~\ref{tab:metrics} summarizes all scenarios using four metrics, computed from 20~s simulations:
+\begin{itemize}
+\item \textbf{Outcome:} whether the rotor settles at $\ds$ or loses synchronism.
+\item \textbf{Overshoot:} $\text{OS} = \dfrac{\delta_{\text{peak}}-\ds}{\ds-\delta_0}\times 100\%$.
+\item \textbf{Settling time $t_s$:} the time after which $|\delta-\ds|\le 0.02\,|\ds-\delta_0|$ for the rest of the run.
+\item \textbf{Peak control effort:} $\max|u|$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Performance metrics for all scenarios. Baseline gains: $k=0.1$, $k_\delta=2$; FL poles at $-3,-3$.}
+\label{tab:metrics}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+$\Pmax$ & Controller & Outcome & OS (\%) & $t_s$ (s) & $\max|u|$ (pu) \\
+\midrule
+1.4 & Open loop & sustained oscillation & 103.6 & -- & 0 \\
+    & A, $k=0.1$ & settles & 40.3 & 2.08 & 0.07 \\
+    & B & settles & 58.2 & 2.08 & 0.30 \\
+    & FL & settles & 0 & 1.94 & 0.15 \\
+\midrule
+1.0 & Open loop & sustained oscillation & 129.7 & -- & 0 \\
+    & A, $k=0.1$ & settles & 31.0 & 1.75 & 0.15 \\
+    & B & settles & 56.6 & 2.02 & 0.93 \\
+    & FL & settles & 0 & 1.94 & 0.29 \\
+\midrule
+0.9 & Open loop & loses synchronism & -- & -- & 0 \\
+    & A, $k=0.1$ & settles & 26.6 & 2.09 & 0.18 \\
+    & B & settles & 56.2 & 2.07 & 1.27 \\
+    & FL & settles & 0 & 1.94 & 0.31 \\
+\midrule
+0.802 & Open loop & loses synchronism & -- & -- & 0 \\
+    & A, $k=0.1$ & loses synchronism & -- & -- & -- \\
+    & A, $k=0.2$ & settles & 0 & 6.05 & 0.29 \\
+    & A, $k=0.3$ & settles & 0 & 9.81 & 0.34 \\
+    & B & settles & 56.1 & 1.94 & 2.08 \\
+    & FL & settles & 0 & 1.94 & 0.30 \\
+\midrule
+0.7 & All & no equilibrium (loses synchronism) & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Open loop.} With $D=0$ nothing removes energy, so the rotor never settles. It oscillates indefinitely for $\Pmax=1.4$ and $1.0$, and loses synchronism for $\Pmax=0.9$ and below.
+
+\paragraph{Controller A.} With $k=0.1$ it settles in about 2~s for $\Pmax=1.4$, $1.0$ and $0.9$, with the smallest control effort of all controllers. It loses synchronism at $\Pmax=0.802$; raising $k$ to $0.2$ or $0.3$ restores stability with no overshoot, but settling becomes slower ($6.05$~s and $9.81$~s).
+
+\paragraph{Controller B.} It settles in every scenario with $\Pmax>P_m$, in about 2~s, consistent with $k_\delta=2>\Pmax$. The price is a larger overshoot (about 56--58\%) and a much larger control effort, which grows as the outage becomes more severe, from $0.30$~pu at $\Pmax=1.4$ to $2.08$~pu at $\Pmax=0.802$.
+
+\paragraph{Critical case, $\Pmax=0.7$.} Since $\Pmax<P_m$, no equilibrium exists and no controller can hold synchronism. Controller B and feedback linearization are not defined because $\ds$ does not exist.
+
+\subsection{Feedback linearization}
+
+\paragraph{Across scenarios.} With poles at $-3,-3$, feedback linearization settles in every scenario with $\Pmax>P_m$, including $\Pmax=0.802$ where Controller A with $k=0.1$ fails (Table~\ref{tab:metrics}). Because the nonlinearity is cancelled exactly, the closed loop is the same linear system in every scenario: overshoot ($0\%$) and settling time ($1.94$~s) do not change with $\Pmax$. Only the control effort changes, from $0.15$~pu at $\Pmax=1.4$ to about $0.30$~pu for the more severe outages. Figure~\ref{fig:flpmax1} shows the response for $\Pmax=1.0$: the rotor moves to $\ds$ without overshoot, and the control input starts at about $-0.24$~pu because the cancellation term $\Pmax\sin\delta_0-P_m$ is non-zero at $t=0$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.56\linewidth]{figures/fig_fl_pmax1p0.pdf}
+\caption{Feedback linearization at $\Pmax=1.0$ with poles at $-3,-3$: rotor angle $\delta$, speed deviation $\omega$, and control input $u$.}
+\label{fig:flpmax1}
+\end{figure}
+
+\paragraph{Effect of the poles.} Table~\ref{tab:poles} repeats the $\Pmax=0.802$ case for different pole locations.
+
+\begin{table}[H]
+\centering
+\caption{Feedback linearization at $\Pmax=0.802$ for different closed-loop poles.}
+\label{tab:poles}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Poles $s$ & $k_1$ & $k_2$ & Outcome & OS (\%) & $t_s$ (s) & $\max|u|$ (pu) \\
+\midrule
+$-1,\,-1$ & 1 & 2 & settles & 0 & 5.83 & 0.42 \\
+$-2,\,-2$ & 4 & 4 & settles & 0 & 2.92 & 0.36 \\
+$-3,\,-3$ & 9 & 6 & settles & 0 & 1.94 & 0.30 \\
+$-5,\,-5$ & 25 & 10 & settles & 0 & 1.17 & 0.26 \\
+$-10,\,-10$ & 100 & 20 & settles & 0 & 0.58 & 2.31 \\
+$-3\pm 3j$ & 18 & 6 & settles & 4.3 & 1.41 & 0.21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Faster poles give faster settling}, from $5.83$~s at $-1,-1$ to $0.58$~s at $-10,-10$.
+\item \textbf{The effort is not monotonic in the pole location.} For slow poles, the rotor stays far from $\ds$ for a long time, so the cancellation term $\Pmax\sin\delta-P_m$ stays large. For very fast poles, the term $Mv$ dominates: at $-10,-10$ the initial effort jumps to $2.31$~pu.
+\item \textbf{Complex poles ($-3\pm3j$) give a small overshoot ($4.3\%$)} but settle faster than $-3,-3$ and need the least effort of all choices tested.
+\end{itemize}
+
+
+
+\paragraph{Dependence on $\Pmax$.} These results assume that feedback linearization knows the post-outage $\Pmax$ exactly, since both the cancellation term $\Pmax\sin\delta$ and the target $\ds$ are computed from it. After a flood, the exact value of $\Pmax$ is not known. If the value used by the controller is wrong, the cancellation is incomplete, the rotor settles at an incorrect angle, and the controller keeps injecting power indefinitely. Controller A does not use $\Pmax$ at all, so whenever it settles, it settles at the true equilibrium with $u\to0$. Feedback linearization is therefore faster and cleaner when the model is exact, while Controller A is the one that can be trusted when it is not.
+
+% =====================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+Three controllers were compared for stabilizing a generator after a flood-induced drop in $\Pmax$. Controller A ($u=-k\omega$) is the simplest and needs no knowledge of $\Pmax$; it settled in about 2~s with the smallest control effort for $\Pmax=1.4$, $1.0$ and $0.9$, but its stability guarantee is local, and at $\Pmax=0.802$ the baseline gain $k=0.1$ was not enough to hold synchronism, while $k=0.2$ or $0.3$ was. Controller B adds angle feedback and is globally asymptotically stable for $k_\delta>\Pmax$; it settled in every scenario with an equilibrium, but with larger overshoot and a control effort four to seven times that of Controller A. Feedback linearization gave the same fast response without overshoot in every scenario, with the trade-off between speed and effort set by the choice of poles, but it relies on the exact post-outage $\Pmax$, which is not known after a flood. When $\Pmax<P_m$, no equilibrium exists and none of the controllers can prevent loss of synchronism.
+
+% =====================================================================
+\appendix
+\section{Code}
+All simulation code is available at
+\url{https://github.com/Amir71Sarvi/smib-nonlinear-control}.
+
+\end{document}
