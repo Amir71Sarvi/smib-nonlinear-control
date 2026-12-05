@@ -5,7 +5,7 @@ Usage (from the repository root):
     python scripts/make_tables.py
 
 Prints each table and writes it to results/ as CSV and as Markdown:
-    table2_scenarios     outage scenarios and post-outage equilibria
+    table2_scenarios     outage scenarios, post-outage equilibria and their open-loop eigenvalues
     table3_metrics       outcome, overshoot, settling time, peak effort (all controllers)
     table4_fl_poles      feedback linearization at Pmax = 0.802 for several pole choices
 """
@@ -40,20 +40,46 @@ def fmt(x, digits):
 
 def write(name, header, rows):
     """Save one table as CSV and Markdown, and print it."""
-    with open(OUT / f"{name}.csv", "w", newline="") as f:
+    with open(OUT / f"{name}.csv", "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows([header] + rows)
     md = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     md += ["| " + " | ".join(r) + " |" for r in rows]
-    (OUT / f"{name}.md").write_text("\n".join(md) + "\n")
+    (OUT / f"{name}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"\n{name}"); print("\n".join(md))
+
+
+def open_loop_eigs(pmax, delta_e):
+    """Eigenvalues of the open-loop Jacobian at (delta_e, 0):  A = [[0, 1], [-Pmax cos(delta_e)/M, -D/M]]."""
+    A = np.array([[0.0, 1.0],
+                  [-pmax * np.cos(delta_e) / smib.M, -smib.D / smib.M]])
+    return np.linalg.eigvals(A)
+
+
+def fmt_eigs(eigs):
+    """Eigenvalues and the type of equilibrium they give, e.g. '±4.76j (center)', '±4.76 (saddle)'."""
+    re, im = np.real(eigs), np.imag(eigs)
+    if np.all(np.abs(re) < 1e-9):
+        return f"±{np.max(np.abs(im)):.2f}j (center)"
+    if np.all(np.abs(im) < 1e-9) and re.min() < 0 < re.max():
+        txt = f"±{np.max(np.abs(re)):.2f}" if np.isclose(re[0], -re[1]) else f"{re[0]:.2f}, {re[1]:.2f}"
+        return txt + " (saddle)"
+    kind = "stable" if np.all(re < 0) else "unstable"
+    shape = "focus" if np.any(np.abs(im) > 1e-9) else "node"
+    return ", ".join(f"{e:.2f}" for e in eigs) + f" ({kind} {shape})"
 
 
 def table2():
     rows = []
     for name, pmax in smib.SCENARIOS:
-        ds = "none (Pmax < Pm)" if pmax <= smib.P_M else f"{np.rad2deg(smib.equilibrium(pmax)):.2f}"
-        rows.append([name, f"{pmax}", ds])
-    write("table2_scenarios", ["Scenario", "Post-outage Pmax", "delta* (deg)"], rows)
+        if pmax <= smib.P_M:
+            rows.append([name, f"{pmax}", "none (Pmax < Pm)", "--", "--"])
+            continue
+        ds = smib.equilibrium(pmax)
+        rows.append([name, f"{pmax}", f"{np.rad2deg(ds):.2f}",
+                     fmt_eigs(open_loop_eigs(pmax, ds)),
+                     fmt_eigs(open_loop_eigs(pmax, np.pi - ds))])
+    write("table2_scenarios", ["Scenario", "Post-outage Pmax", "delta* (deg)",
+                               "Eigenvalues at delta* (1/s)", "Eigenvalues at pi - delta* (1/s)"], rows)
 
 
 def metric_row(pmax, case, k=smib.K, poles=smib.FL_POLES, n_points=20001, tol=1e-10):
